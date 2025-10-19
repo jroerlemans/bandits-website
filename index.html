@@ -5,8 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="">
   <link rel="icon" href="favicon.ico">
-  <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="global.css">
+  <link rel="stylesheet" href="styles.css">
+  
+  <script src="https://cdn.jsdelivr.net/npm/luxon@3/build/global/luxon.min.js"></script>
+
+  <base href="/" />
   
   <!-- Open Graph (optional) -->
   <meta property="og:title" content="Bandits">
@@ -53,17 +57,17 @@
   <div class="top-bar-header">
     <div class="container header-bar">
       <div class="left-header">
-        <a href="#home" class="header-nav-item">Home</a>
-        <a href="#teams" class="header-nav-item">Teams</a>
-        <a href="#about" class="header-nav-item">About</a>
+        <a class="header-nav-item">Home</a>
+        <a href="/teams" class="header-nav-item">Teams</a>
+        <a href="/about" class="header-nav-item">About</a>
       </div>
       <div class="logo-header">
         <img src="images/the_bandits_red.png" alt="Bandits Logo">
       </div>
       <div class="right-header">
-        <a href="#partners" class="header-nav-item">Partners</a>
-        <a href="#contact" class="header-nav-item">Contact</a>
-        <a href="#shop" class="header-nav-item">Shop</a>
+        <a href="/partners" class="header-nav-item">Partners</a>
+        <a href="/contact" class="header-nav-item">Contact</a>
+        <a href="/shop" class="header-nav-item">Shop</a>
       </div>
     </div>
   </div>
@@ -75,19 +79,24 @@
 
   <!-- Main Content Area -->
   <main class="main-content">
+    <div class="section pic-sec">
+      <div class="container pic-container">
+        <button class="pic-nav pic-nav-left" id="picScrollLeft">‹</button>
+        <button class="pic-nav pic-nav-right" id="picScrollRight">›</button>
+        <div class="pic-image-box" id="picImageBox">
+          <!-- Picture cards will be generated here by JavaScript -->
+          
+        </div>
+      </div>
+    </div>
     <div class="section schedule-sec">
       <div class="container schedule-container">
+        <h2 style="color: #fff; font-weight: 600; margin-bottom: 16px;">Upcoming schedule</h2>
         <button class="schedule-nav schedule-nav-left" id="scrollLeft">‹</button>
         <button class="schedule-nav schedule-nav-right" id="scrollRight">›</button>
         <div class="schedule-box">
           <!-- Schedule cards will be generated here by JavaScript -->
         </div>
-      </div>
-    </div>
-    <div class="section image-slide-sec">
-      <!-- Page content will go here -->
-      <div class="container image-slide-box">
-        
       </div>
     </div>
   </main>
@@ -96,6 +105,7 @@
     <small>&copy; <span id="year"></span> Bandits</small>
   </footer>
 
+  <script src="global.js"></script>
   <script src="index.js"></script>
 </body>
 </html>

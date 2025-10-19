@@ -1,0 +1,101 @@
+/* Ensure consistent box sizing */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+.flag-sec {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+}
+
+.flag-grid {
+    display: flex;
+    gap: 8%;
+    justify-content: center;
+    align-items: center;
+}
+
+/* two equal-sized flag buttons that fill available width equally */
+.flag-item {
+    flex: 1 1 0;
+    max-width: 15rem;
+    /* aspect-ratio removed so images keep their natural ratio */
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.06);
+    background: rgba(255,255,255,0.02);
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0.65; /* semi-transparent by default */
+    transform: translateZ(0) scale(1);
+    transition: transform 180ms ease, opacity 180ms ease, box-shadow 180ms ease;
+}
+
+/* flag image fills the box and is cropped if needed */
+.flag-img {
+    width: 100%;
+    height: auto; /* keep natural image ratio */
+    max-height: 120px; /* cap visual size */
+    object-fit: cover;
+    display: block;
+}
+
+
+/* Team section styles (lineup/subs/staff) */
+.team-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+.team-section-header h2 { margin: 0; font-size: 1.25rem; color: var(--color-main-red); }
+.team-section-actions .edit-section { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.06); padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+
+.team-cards {
+    display: flex;
+    gap: 2%;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0;
+}
+
+.team-card {
+    width: 18.4%;
+    border-radius: 8px;
+    overflow: hidden;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.04);
+    text-align: center;
+    padding: 8px;
+    box-sizing: border-box;
+}
+.team-card .card-role { font-size: 0.85rem; color: #fff; opacity: 0.85; margin-bottom: 6px; }
+.team-card .card-media img { width: 100%; height: 100px; object-fit: cover; border-radius: 6px; }
+.team-card .card-name { margin-top: 8px; font-weight: 600; color: #fff; }
+
+.no-items { color: rgba(255,255,255,0.6); font-style: italic; }
+
+/* Hover/focus/active behaviour */
+.flag-item:hover,
+.flag-item:focus,
+.flag-item.active {
+    opacity: 1;
+    transform: scale(1.06);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    z-index: 3;
+}
+
+.flag-item.active {
+    box-shadow: 0 10px 30px rgba(231,44,51,0.2);
+}
+
+.flag-item:focus-visible {
+    outline: 3px solid var(--color-main-red);
+    outline-offset: 4px;
+}
