@@ -3,3 +3,4 @@ AGENTS.md
 /.wrangler/
 /.dev.vars*
 /.env*
+CLOUDFLARE.md
