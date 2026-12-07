@@ -272,6 +272,10 @@ h1, p, small {
     cursor: pointer;
 }
 
+.header-nav-item[aria-current="page"] {
+    box-shadow: inset 0 -2px var(--color-main-red);
+}
+
 .header-nav-item:hover {
     background-color: var(--color-main-red);
     color: #fff;

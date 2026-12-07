@@ -1,0 +1,52 @@
+{
+  "netherlands": {
+    "lineup": [
+      {"role": "Top", "name": "Bisk", "photo": "/teams/portraits/Bisk.png", "flag": "/teams/flags/netherlands.png"},
+      {"role": "Jungle", "name": "Luncafoer", "photo": "/teams/portraits/Luncafoer.png", "flag": "/teams/flags/netherlands.png"},
+      {"role": "Mid", "name": "bbmuffin", "photo": "/teams/portraits/bbmuffin.png", "flag": "/teams/flags/ireland.png"},
+      {"role": "ADC", "name": "NOTTILTEDAD", "photo": "/teams/portraits/NOTTILTEDADC.png", "flag": "/teams/flags/netherlands.png"},
+      {"role": "Support", "name": "Pipibaat", "photo": "/teams/portraits/Pipibaat.png", "flag": "/teams/flags/netherlands.png"}
+    ],
+    "subs": [
+      {"role": "Mid", "name": "Tali", "photo": null, "flag": "/teams/flags/croatia.png"}
+    ],
+    "staff": [
+      {"role": "Head-Coach", "name": "Chrislai", "photo": null, "flag": null},
+      {"role": "Manager", "name": "Jeroen", "photo": null, "flag": null}
+    ]
+  },
+  "uk": {
+    "lineup": [
+      {"role": "Top", "name": "Aki", "photo": null, "flag": "/teams/flags/serbia.png"},
+      {"role": "Jungle", "name": "jbdutchowns", "photo": null, "flag": "/teams/flags/netherlands.png"},
+      {"role": "Mid", "name": "Baiyang", "photo": null, "flag": "/teams/flags/united_kingdom.png"},
+      {"role": "ADC", "name": "DDD", "photo": null, "flag": "/teams/flags/denmark.png"},
+      {"role": "Support", "name": "Jamsu", "photo": null, "flag": "/teams/flags/united_kingdom.png"}
+
+    ],
+    "subs": [],
+    "staff": [
+      {"role": "Head-Coach", "name": "Synack", "photo": null, "flag": "/teams/flags/united_kingdom.png"}
+    ]
+  },
+  "germany": {
+    "lineup": [
+      {"role": "Top", "name": "Owpi", "photo": null, "flag": "/teams/flags/greece.png"},
+      {"role": "Jungle", "name": "Luncafoer", "photo": "/teams/portraits/Luncafoer.png", "flag": "/teams/flags/netherlands.png"},
+      {"role": "Mid", "name": "bbmuffin", "photo": "/teams/portraits/bbmuffin.png", "flag": "/teams/flags/ireland.png"},
+      {"role": "ADC", "name": "NOTTILTEDAD", "photo": "/teams/portraits/NOTTILTEDADC.png", "flag": "/teams/flags/netherlands.png"},
+      {"role": "Support", "name": "Trailblazer", "photo": null, "flag": "/teams/flags/germany.png"}
+    ],
+    "subs": [
+      {"role": "Mid", "name": "Lalle", "photo": null, "flag": "/teams/flags/denmark.png"},
+      {"role": "Top", "name": "Bisk", "photo": "/teams/portraits/Bisk.png", "flag": "/teams/flags/netherlands.png"}
+    ],
+    "staff": [
+      {"role": "Head-Coach", "name": "Path", "photo": null, "flag": "/teams/flags/united_kingdom.png"},
+      {"role": "Assistant-Coach", "name": "Spyke", "photo": null, "flag": "/teams/flags/romania.png"},
+      {"role": "Manager", "name": "Skol", "photo": null, "flag": "/teams/flags/germany.png"},
+      {"role": "Project Lead", "name": "Taku", "photo": null, "flag": "/teams/flags/germany.png"},
+      {"role": "Owner", "name": "Johnny", "photo": null, "flag": "/teams/flags/netherlands.png"}
+    ]
+  }
+}

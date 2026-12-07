@@ -1,117 +1,106 @@
 // Index page JavaScript
 
-// Set current year in footer
-document.getElementById('year').textContent = new Date().getFullYear();
-
-// Schedule box horizontal scroll functionality
-document.addEventListener('DOMContentLoaded', function() {
-    const scheduleBox = document.querySelector('.schedule-box');
-    const scrollLeftBtn = document.getElementById('scrollLeft');
-    const scrollRightBtn = document.getElementById('scrollRight');
-    
-    if (scheduleBox && scrollLeftBtn && scrollRightBtn) {
-        // Add smooth scrolling behavior
-        scheduleBox.style.scrollBehavior = 'smooth';
-        
-        // Scroll amount (width of one item + margin)
-        const scrollAmount = 420; // 400px width + 20px margin
-        
-        // Buttons are now positioned with CSS, no need for dynamic positioning
-        
-        // Update button states based on scroll position
-        function updateButtonStates() {
-            const isAtStart = scheduleBox.scrollLeft <= 0;
-            const isAtEnd = scheduleBox.scrollLeft >= (scheduleBox.scrollWidth - scheduleBox.clientWidth);
-            
-            scrollLeftBtn.disabled = isAtStart;
-            scrollRightBtn.disabled = isAtEnd;
-        }
-        
-        // Left scroll button
-        scrollLeftBtn.addEventListener('click', function() {
-            scheduleBox.scrollBy({
-                left: -scrollAmount,
-                behavior: 'smooth'
-            });
-        });
-        
-        // Right scroll button
-        scrollRightBtn.addEventListener('click', function() {
-            scheduleBox.scrollBy({
-                left: scrollAmount,
-                behavior: 'smooth'
-            });
-        });
-        
-        // Update button states on scroll
-        scheduleBox.addEventListener('scroll', updateButtonStates);
-        
-        // Horizontal scroll on mouse wheel when hovering over the container
-        const scheduleContainer = scheduleBox.closest('.schedule-container');
-        
-        scheduleContainer.addEventListener('wheel', function(e) {
-            e.preventDefault(); // Prevent default vertical scrolling
-            
-            // Scroll horizontally based on wheel direction
-            const scrollAmount = e.deltaY > 0 ? 420 : -420; // Scroll right if wheel down, left if wheel up
-            
-            scheduleBox.scrollBy({
-                left: scrollAmount,
-                behavior: 'smooth'
-            });
-        }, { passive: false });
-        
-        // Initial setup
-        updateButtonStates();
+async function loadSchedule() {
+    let schedule;
+    for (let attempt = 0; attempt < 10; attempt++) {
+        const response = await fetch('/api/schedule', { signal: AbortSignal.timeout(3000) });
+        if (!response.ok) throw new Error('Failed to load the schedule');
+        schedule = await response.json();
+        if (!Array.isArray(schedule.matches)) throw new Error('Expected schedule entries');
+        if (!schedule.loading) break;
+        await new Promise(resolve => setTimeout(resolve, 750));
     }
-});
-
-// Add any other index-specific JavaScript here
-
-// Get browser's timezone abbreviation
-function getTimeZoneAbbr(date = new Date()) {
-    return luxon.DateTime.fromJSDate(date).offsetNameShort;
+    return schedule;
 }
 
-// Render schedule cards from JSON
+// Show fixtures from today onward in the visitor's time zone.
 document.addEventListener('DOMContentLoaded', async function() {
-    const scheduleBox = document.querySelector('.schedule-box');
-    if (!scheduleBox) return;
+    const list = document.getElementById('schedule-list');
+    const template = document.getElementById('schedule-match');
+    const status = document.getElementById('schedule-status');
 
     try {
-        const response = await fetch('json/schedule.json', { cache: 'no-store' });
-        if (!response.ok) throw new Error('Failed to load schedule.json');
-        const data = await response.json();
+        const { matches, incomplete } = await loadSchedule();
+        const startOfToday = new Date().setHours(0, 0, 0, 0);
+        const fixtures = matches
+            .map(match => {
+                const date = match.date && !match['time-confirmed']
+                    ? `${match.date.slice(0, 10)}T00:00:00`
+                    : match.date;
+                return { match, timestamp: Date.parse(date) };
+            })
+            .filter(({ timestamp }) => timestamp >= startOfToday)
+            .sort((a, b) => a.timestamp - b.timestamp);
 
-        // Clear any existing static items
-        scheduleBox.innerHTML = '';
+        if (!fixtures.length) {
+            status.textContent = incomplete ? 'The schedule is unavailable right now.' : 'No upcoming matches are scheduled.';
+            return;
+        }
 
-        data.forEach(item => {
-            const card = document.createElement('div');
-            card.className = 'schedule-item';
-
-            // Format date to readable (e.g., Oct 4, 18:00)
-            const dateObj = new Date(item.date);
-            const dateStr = dateObj.toLocaleString([], { year: 'numeric', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
-            const tzAbbr = getTimeZoneAbbr(dateObj);
-
-            card.innerHTML = `
-                <div class="sched-date">${dateStr} <span class="sched-tz">${tzAbbr}</span></div>
-                <div class="sched-center">
-                    <img class="team-logo" src="images/the_bandits_red.png" alt="The Bandits" />
-                    <span class="sched-format">${item.format ?? ''}</span>
-                    <img class="team-logo" src="images/team-logos/${item['opponent-image'] ?? ''}" alt="${item.opponent ?? 'Opponent'}" />
-                </div>
-                <div class="sched-footer">
-                    <img class="sched-tournament" src="images/tournament-logos/${item.tournament ?? ''}" alt="${item.tournament ?? 'Tournament'}" />
-                    <div class="sched-stage">${item.stage ?? ''}</div>
-                </div>
-            `;
-
-            scheduleBox.appendChild(card);
+        const dateFormat = new Intl.DateTimeFormat('en-GB', {
+            weekday: 'short',
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
         });
-    } catch (err) {
-        console.error(err);
+        const timeFormat = new Intl.DateTimeFormat('en-GB', {
+            hour: '2-digit',
+            minute: '2-digit',
+            hourCycle: 'h23',
+            timeZoneName: 'short',
+        });
+
+        const rows = document.createDocumentFragment();
+        for (const { match, timestamp } of fixtures) {
+            const row = template.content.cloneNode(true);
+            const kickoff = row.querySelector('.schedule-kickoff');
+            const dateLabel = row.querySelector('.schedule-date');
+            const timeConfirmed = match['time-confirmed'];
+            kickoff.dateTime = timeConfirmed ? match.date : match.date.slice(0, 10);
+            dateLabel.textContent = dateFormat.format(timestamp);
+            row.querySelector('.schedule-time').textContent = timeConfirmed ? timeFormat.format(timestamp) : 'Time to be confirmed';
+
+            row.querySelector('.schedule-team-name').textContent = match.team || 'The Bandits';
+            row.querySelector('.schedule-opponent-name').textContent = match.opponent || 'Opponent to be confirmed';
+            row.querySelector('.schedule-format').textContent = match.format ?? '';
+            row.querySelector('.schedule-stage').textContent = match.stage ?? '';
+
+            const [teamLogo, opponentLogo] = row.querySelectorAll('.schedule-team-logo');
+            teamLogo.addEventListener('error', () => { teamLogo.hidden = true; }, { once: true });
+            teamLogo.src = 'images/the_bandits_red.png';
+            if (match['opponent-logo']) {
+                opponentLogo.loading = 'lazy';
+                opponentLogo.addEventListener('error', () => { opponentLogo.hidden = true; }, { once: true });
+                opponentLogo.src = match['opponent-logo'];
+            } else {
+                opponentLogo.hidden = true;
+            }
+
+            const tournamentLogo = row.querySelector('.schedule-tournament');
+            if (match.tournament) {
+                const name = match['tournament-name'];
+                const label = row.querySelector('.schedule-tournament-name');
+                label.textContent = name;
+                tournamentLogo.alt = name;
+                tournamentLogo.addEventListener('error', () => {
+                    tournamentLogo.hidden = true;
+                    label.hidden = false;
+                }, { once: true });
+                tournamentLogo.src = `images/tournament-logos/${encodeURIComponent(match.tournament)}`;
+            } else {
+                tournamentLogo.hidden = true;
+            }
+
+            rows.appendChild(row);
+        }
+
+        list.appendChild(rows);
+        status.hidden = !incomplete;
+        if (incomplete) status.textContent = 'Some tournament schedules could not be refreshed.';
+        list.hidden = false;
+    } catch (error) {
+        status.textContent = 'The schedule is unavailable right now.';
+        console.error(error);
     }
 });
 

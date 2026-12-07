@@ -1,101 +1,212 @@
-/* Ensure consistent box sizing */
-*, *::before, *::after {
-    box-sizing: border-box;
+.flag-sec {
+    padding-block: 1.5rem;
 }
 
-.flag-sec {
-    padding-top: 1rem;
-    padding-bottom: 1rem;
+.flag-sec > .container,
+.teams-list > .container {
+    width: calc(100% - clamp(2rem, 10vw, 8.5rem));
 }
 
 .flag-grid {
-    display: flex;
-    gap: 8%;
-    justify-content: center;
-    align-items: center;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(0.65rem, 3vw, 2rem);
+    max-width: 44rem;
+    margin-inline: auto;
 }
 
-/* two equal-sized flag buttons that fill available width equally */
 .flag-item {
-    flex: 1 1 0;
-    max-width: 15rem;
-    /* aspect-ratio removed so images keep their natural ratio */
-    border-radius: 10px;
-    overflow: hidden;
-    border: 1px solid rgba(255,255,255,0.06);
-    background: rgba(255,255,255,0.02);
+    min-width: 0;
     padding: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    overflow: hidden;
+    border: 2px solid transparent;
+    border-radius: 0.65rem;
+    background: var(--color-dark-gray);
     cursor: pointer;
-    opacity: 0.65; /* semi-transparent by default */
-    transform: translateZ(0) scale(1);
-    transition: transform 180ms ease, opacity 180ms ease, box-shadow 180ms ease;
+    opacity: 0.7;
+    transition: opacity 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
 }
 
-/* flag image fills the box and is cropped if needed */
 .flag-img {
-    width: 100%;
-    height: auto; /* keep natural image ratio */
-    max-height: 120px; /* cap visual size */
-    object-fit: cover;
     display: block;
-}
-
-
-/* Team section styles (lineup/subs/staff) */
-.team-section-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 12px;
-}
-.team-section-header h2 { margin: 0; font-size: 1.25rem; color: var(--color-main-red); }
-.team-section-actions .edit-section { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.06); padding: 6px 8px; border-radius: 6px; cursor: pointer; }
-
-.team-cards {
-    display: flex;
-    gap: 2%;
-    flex-wrap: wrap;
-    align-items: flex-start;
     width: 100%;
-    box-sizing: border-box;
-    padding: 0;
+    aspect-ratio: 5 / 3;
+    object-fit: cover;
 }
 
-.team-card {
-    width: 18.4%;
-    border-radius: 8px;
-    overflow: hidden;
-    background: rgba(255,255,255,0.02);
-    border: 1px solid rgba(255,255,255,0.04);
-    text-align: center;
-    padding: 8px;
-    box-sizing: border-box;
-}
-.team-card .card-role { font-size: 0.85rem; color: #fff; opacity: 0.85; margin-bottom: 6px; }
-.team-card .card-media img { width: 100%; height: 100px; object-fit: cover; border-radius: 6px; }
-.team-card .card-name { margin-top: 8px; font-weight: 600; color: #fff; }
-
-.no-items { color: rgba(255,255,255,0.6); font-style: italic; }
-
-/* Hover/focus/active behaviour */
 .flag-item:hover,
-.flag-item:focus,
-.flag-item.active {
+.flag-item:focus-visible,
+.flag-item[aria-pressed="true"] {
     opacity: 1;
-    transform: scale(1.06);
-    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
-    z-index: 3;
 }
 
-.flag-item.active {
-    box-shadow: 0 10px 30px rgba(231,44,51,0.2);
+.flag-item[aria-pressed="true"] {
+    border-color: var(--color-main-red);
+    box-shadow: 0 0 1rem color-mix(in srgb, var(--color-main-red) 40%, transparent);
 }
 
 .flag-item:focus-visible {
-    outline: 3px solid var(--color-main-red);
-    outline-offset: 4px;
+    outline: 2px solid var(--color-main-red);
+    outline-offset: 3px;
+}
+
+.teams-list {
+    padding-top: 1rem;
+}
+
+.team-section + .team-section {
+    margin-top: clamp(1.5rem, 4vw, 3rem);
+}
+
+.team-section h2 {
+    margin: 0 0 0.8rem;
+    color: var(--color-main-red);
+    font-size: clamp(1.25rem, 2.5vw, 1.6rem);
+}
+
+.team-cards {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(0.75rem, 2vw, 1.4rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.team-card {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: clamp(0.45rem, 1vw, 0.85rem);
+    box-sizing: border-box;
+    min-width: 0;
+    padding: clamp(0.45rem, 1vw, 0.75rem);
+    border: 2px solid var(--color-main-red);
+    border-radius: clamp(1.1rem, 3vw, 2rem);
+    background: linear-gradient(var(--color-light-gray), var(--color-dark-gray));
+    color: inherit;
+    text-align: center;
+    transition: filter 180ms ease, box-shadow 180ms ease;
+}
+
+@media (hover: hover) {
+    .team-card:hover {
+        filter: brightness(1.18);
+        box-shadow: 0 0 1.1rem color-mix(in srgb, var(--color-main-red) 44%, transparent);
+    }
+}
+
+.card-role,
+.card-identity {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.5rem;
+    font-size: clamp(0.95rem, 1.65vw, 1.5rem);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+
+.card-media {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 50% 40%, var(--color-light-gray), var(--color-dark-gray) 78%);
+}
+
+.card-initials {
+    font-size: clamp(2rem, 5vw, 4rem);
+    font-weight: 650;
+    opacity: 0.65;
+}
+
+.card-photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+}
+
+.card-identity {
+    gap: clamp(0.35rem, 0.7vw, 0.65rem);
+}
+
+.card-flag {
+    flex: none;
+    width: clamp(1.4rem, 2.6vw, 2.25rem);
+    height: auto;
+}
+
+.card-name {
+    min-width: 0;
+    font-weight: 600;
+}
+
+.main-content .team-empty,
+.main-content .team-status {
+    max-width: none;
+    margin: 0;
+    color: inherit;
+    font-size: 0.95rem;
+    text-align: left;
+}
+
+.team-empty {
+    display: none;
+}
+
+[aria-busy="false"] .team-cards:empty + .team-empty {
+    display: block;
+}
+
+@media (max-width: 56rem) {
+    .teams-page .container.header-bar,
+    .teams-page .container.socials-bar {
+        width: calc(100% - 1.5rem);
+    }
+
+    .teams-page .left-header,
+    .teams-page .right-header {
+        gap: clamp(0.15rem, 1vw, 0.75rem);
+    }
+
+    .teams-page .header-nav-item {
+        padding: 0.4rem clamp(0.25rem, 1vw, 0.65rem);
+        font-size: clamp(0.75rem, 2vw, 1rem);
+    }
+
+    .teams-page .logo-header {
+        width: clamp(2.5rem, 9vw, 4.5rem);
+        height: auto;
+    }
+
+    .teams-page .socials-bar_link {
+        width: clamp(1.9rem, 11vw, 2.75rem);
+    }
+
+    .team-cards {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 36rem) {
+    .team-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 22rem) {
+    .teams-page .header-nav-item {
+        padding-inline: 0.15rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .flag-item,
+    .team-card {
+        transition: none;
+    }
 }

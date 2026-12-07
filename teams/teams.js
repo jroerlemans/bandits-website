@@ -1,129 +1,95 @@
-// teams/teams.js
-// Minimal teams renderer: only renders on flag click
 (function () {
-  const defaultData = {
-    netherlands: {
-      lineup: [
-        { img: 'images/teams/players/player1.png', role: 'Top', name: 'Larsbik' },
-        { img: 'images/teams/players/player2.png', role: 'Jungle', name: 'Luncafoer' },
-        { img: 'images/teams/players/player3.png', role: 'Mid', name: 'bbmuffin' },
-        { img: 'images/teams/players/player3.png', role: 'ADC', name: 'Caviavampier' },
-        { img: 'images/teams/players/player3.png', role: 'Support', name: 'AwerpiS' }
-      ],
-      subs: [
-        { img: 'images/teams/players/sub1.png', role: 'Mid', name: 'ShadowDragon' }
-      ],
-      staff: [
-        { img: 'images/teams/players/coach.png', role: 'Head-Coach', name: 'Chrislai' },
-        { img: 'images/teams/players/coach.png', role: 'Manager', name: 'Jeroen' }
-      ]
-    },
-    uk: {
-      lineup: [
-        { img: 'images/teams/players/uk1.png', role: 'Top', name: 'UK One' },
-        { img: 'images/teams/players/uk2.png', role: 'Jungle', name: 'UK Two' }
-      ],
-      subs: [],
-      staff: [
-        { img: 'images/teams/players/uk-coach.png', role: 'Head-Coach', name: 'UK Coach' }
-      ]
-    }
-  };
+  const maxCards = 5;
+  const anonymousPortraits = [
+    '/teams/portraits/anonymous.png'
+  ];
+  const rosterPanel = document.getElementById('team-roster');
+  const status = document.getElementById('team-status');
+  const cardTemplate = document.getElementById('team-card-template');
+  const sections = rosterPanel.querySelectorAll('.team-cards');
+  const buttons = Array.from(document.querySelectorAll('.flag-item'));
+  const flags = new Map(buttons.map(button => [button.dataset.country, button.querySelector('.flag-img')]));
+  let selected = buttons.find(button => button.getAttribute('aria-pressed') === 'true');
+  let rosters = null;
 
-  // load saved data or use defaults
-  const saved = localStorage.getItem('teamsData');
-  const teamsData = saved ? JSON.parse(saved) : defaultData;
-  let isRendering = false; // prevent double-render
-
-  const listContainer = document.querySelector('.teams-list .container');
-  console.log('Found list container:', listContainer);
-  if (!listContainer) {
-    console.error('Could not find teams list container!');
-    return;
-  }
-
-  // utility to map title -> key
-  function countryKeyFromTitle(title) {
-    if (!title) return null;
-    const t = title.toLowerCase();
-    if (t.includes('nether')) return 'netherlands';
-    if (t.includes('uk') || t.includes('united')) return 'uk';
-    return title.toLowerCase().replace(/\s+/g, '-');
-  }
-
-  // find flag buttons and attach simple click handlers
-  const flagButtons = Array.from(document.querySelectorAll('.flag-item'));
-  flagButtons.forEach(btn => {
-    btn.addEventListener('click', () => {
-      const title = btn.getAttribute('title') || btn.dataset.country || btn.textContent;
-      const key = countryKeyFromTitle(title);
-      if (!key) return;
-      if (isRendering) return; // prevent double-render
-      renderFor(key);
-      // visual active
-      flagButtons.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+  buttons.forEach(button => {
+    button.addEventListener('click', () => {
+      selected = button;
+      buttons.forEach(item => item.setAttribute('aria-pressed', String(item === selected)));
+      if (rosters) renderRoster();
     });
   });
 
-  // simulate initial click on Netherlands flag and set it as active
-  const netherlandsFlag = flagButtons.find(btn => btn.title === 'Netherlands');
-  if (netherlandsFlag) {
-    netherlandsFlag.classList.add('active');
-    netherlandsFlag.click();
-  }
-
-  function renderFor(countryKey) {
-    if (isRendering) return;
-    isRendering = true;
-    
-    const data = teamsData[countryKey] || { lineup: [], subs: [], staff: [] };
-    listContainer.innerHTML = '';
-    
-    const sections = [
-      { id: 'lineup', title: 'Main lineup', items: data.lineup },
-      { id: 'subs', title: 'Substitutes', items: data.subs },
-      { id: 'staff', title: 'Staff', items: data.staff }
-    ];
-
-    sections.forEach(sec => {
-      const secEl = document.createElement('section');
-      secEl.className = 'team-section section';
-      secEl.innerHTML = `
-          <div class="team-section-header">
-            <h2>${sec.title}</h2>
-          </div>
-          <div class="team-cards" data-section="${sec.id}"></div>
-      `;
-
-      listContainer.appendChild(secEl);
-
-      const cardsEl = secEl.querySelector('.team-cards');
-      renderCards(cardsEl, sec.items);
-    });
-    setTimeout(() => { isRendering = false; }, 100); // prevent render spam
-  }
-
-  function renderCards(containerEl, items) {
-    containerEl.innerHTML = '';
-    if (!items || items.length === 0) {
-      containerEl.innerHTML = '<div class="no-items">(no entries)</div>';
-      return;
+  function savedRosters() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('teamsData'));
+      return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
+    } catch {
+      return {};
     }
-    items.slice(0,5).forEach(item => {
-      const card = document.createElement('div');
-      card.className = 'team-card';
-      card.innerHTML = `
-        <div class="card-role">${escapeHtml(item.role || '')}</div>
-        <div class="card-media"><img src="${escapeAttr(item.img || '')}" alt="${escapeAttr(item.name || '')}"/></div>
-        <div class="card-name">${escapeHtml(item.name || '')}</div>
-      `;
-      containerEl.appendChild(card);
+  }
+
+  async function loadRosters() {
+    try {
+      const response = await fetch('/json/teams.json', { cache: 'no-store' });
+      if (!response.ok) throw new Error('Failed to load teams.json');
+      rosters = { ...await response.json(), ...savedRosters() };
+      renderRoster();
+      rosterPanel.setAttribute('aria-busy', 'false');
+    } catch (error) {
+      status.hidden = false;
+      status.textContent = 'The team rosters could not be loaded.';
+      rosterPanel.removeAttribute('aria-busy');
+      console.error(error);
+    }
+  }
+
+  function renderRoster() {
+    const country = selected.dataset.country;
+    const roster = rosters[country];
+    rosterPanel.setAttribute('aria-label', flags.get(country).alt + ' roster');
+
+    sections.forEach(section => {
+      const entries = roster?.[section.dataset.section];
+      const cards = Array.isArray(entries)
+        ? entries.slice(0, maxCards).map((entry, index) => createCard(entry, country, index))
+        : [];
+      section.replaceChildren(...cards);
     });
   }
 
-  // simple helpers
-  function escapeHtml(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-  function escapeAttr(s) { return String(s||'').replace(/"/g,'&quot;'); }
+  function createCard(entry, country, index) {
+    const card = cardTemplate.content.firstElementChild.cloneNode(true);
+    const name = String(entry.name ?? '');
+    card.querySelector('.card-role').textContent = entry.role || '';
+    card.querySelector('.card-name').textContent = name;
+    const initials = card.querySelector('.card-initials');
+    initials.textContent = Array.from(name.trim()).slice(0, 2).join('').toUpperCase();
 
+    const photo = card.querySelector('.card-photo');
+    const photoPath = entry.photo ?? entry.img;
+    const placeholder = anonymousPortraits[index % anonymousPortraits.length];
+    photo.addEventListener('load', () => {
+      photo.hidden = false;
+      initials.hidden = true;
+    }, { once: true });
+
+    if (photoPath && photoPath !== placeholder) {
+      photo.addEventListener('error', () => { photo.src = placeholder; }, { once: true });
+    }
+    photo.src = photoPath || placeholder;
+
+    const flag = card.querySelector('.card-flag');
+    const flagValue = entry.flag ?? country;
+    const builtInFlag = flags.get(flagValue);
+    if (flagValue) {
+      flag.addEventListener('load', () => { flag.hidden = false; }, { once: true });
+      flag.alt = entry.flagLabel || builtInFlag?.alt || 'Player flag';
+      flag.src = builtInFlag?.src || flagValue;
+    }
+
+    return card;
+  }
+
+  loadRosters();
 })();
